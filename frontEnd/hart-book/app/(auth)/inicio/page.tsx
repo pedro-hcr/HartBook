@@ -47,7 +47,7 @@ export default function InicioPage() {
 
       {/* Header Section */}
       <header className="mb-12 section-header" style={{ opacity: 0, animation: 'fadeInUp 0.6s ease-out 0.1s forwards' }}>
-        <h1 className="text-4xl font-bold text-slate-950 tracking-[-0.02em] leading-[1.05]">Bom dia, nome!</h1>
+        <h1 className="text-4xl font-bold text-slate-950 tracking-[-0.02em] leading-[1.05]">Bom dia! Vamos começar?</h1>
         <p className="mt-2 text-base text-slate-500 leading-relaxed max-w-xl">
           Continue escrevendo seus eBooks ou comece um novo projeto.
         </p>

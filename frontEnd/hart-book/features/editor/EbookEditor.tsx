@@ -150,11 +150,11 @@ export function EbookEditor({ bookId, chapterId }: { bookId?: string; chapterId?
       </main>
 
       {/* AI Chat Widget - Floating button + expandable panel */}
-      <EditorAiChatWidget
+      {/* <EditorAiChatWidget
         ref={chatWidgetRef}
         messages={chatMessages}
         onSendMessage={handleSendMessage}
-      />
+      /> */}
     </div>
   )
 }
