@@ -46,7 +46,7 @@ export const ebookResponseSchema = z.object({
   targetAudience: z.string(),
   languageType: z.string(),
   observations: z.string().nullable(),
-  status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']),
+  status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED', 'GENERATED']),
 });
 
 export type EbookResponse = z.infer<typeof ebookResponseSchema>;

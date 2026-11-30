@@ -6,11 +6,13 @@ export type RegisterActionResult =
   | { success: true; userId: string; organizationId: string; data: RegisterFormData }
   | { success: false; message: string };
 
+const getApiUrl = (): string => process.env.API_URL ?? 'http://localhost:8080';
+
 export async function registerUser(
   prevState: RegisterActionResult,
   formData: FormData
 ): Promise<RegisterActionResult> {
-  const apiUrl = process.env.API_URL as string;
+  const apiUrl = getApiUrl();
   
   // #regionExtract form data
   const rawData = {

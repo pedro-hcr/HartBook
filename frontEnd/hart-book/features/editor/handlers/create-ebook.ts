@@ -1,27 +1,25 @@
 'use server';
 
+import { z } from 'zod';
 import {
     createEbookSchema,
     createEbookApiSchema,
     ebookResponseSchema,
-    createChapterApiSchema,
     chapterResponseSchema,
     type CreateEbookFormData,
     type CreateEbookApiRequest,
-    type CreateChapterApiRequest,
     type EbookResponse,
     type ChapterResponse,
 } from '@/schemas/ebook.schema';
 
 export type CreateEbookActionResult =
-    | { success: true; ebook: EbookResponse; chapter: ChapterResponse }
+    | { success: true; ebook: EbookResponse; chapter: ChapterResponse; chapters: ChapterResponse[] }
     | { success: false; message: string };
 
 const getApiUrl = (): string => process.env.API_URL ?? 'http://localhost:8080';
 
 const DEFAULT_COLOR_SCHEME = [{ name: 'black', hex: '#000000' }];
 const DEFAULT_THEME = 'OTHER';
-const DEFAULT_FIRST_CHAPTER_TITLE = 'Capítulo 1: Introdução';
 
 export async function createEbook(
   data: CreateEbookFormData,
@@ -93,44 +91,31 @@ export async function createEbook(
             return { success: false, message: 'Resposta inválida do servidor.' };
         }
 
-        const chapterRequest: CreateChapterApiRequest = {
-            title: DEFAULT_FIRST_CHAPTER_TITLE,
-            content: 'Substitua este texto por o conteúdo do primeiro capítulo.',
-            position: 1,
-        };
-
-        
-        const chapterValidation = createChapterApiSchema.safeParse(chapterRequest);
-        if (!chapterValidation.success) {
-            console.error('[Server] Chapter request validation failed:', chapterValidation.error);
-            return { success: false, message: 'Erro interno ao preparar primeiro capítulo.' };
-        }
-        
-        console.log('[Server] Creating first chapter with data:', chapterRequest);
-        const chapterResponse = await fetch(`${apiUrl}/ebooks/${responseValidation.data.id}/chapters`, {
+        console.log('[Server] Generating chapters for ebook:', responseValidation.data.id);
+        const generateResponse = await fetch(`${apiUrl}/ebooks/${responseValidation.data.id}/generate`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(chapterValidation.data),
         });
 
-        if (!chapterResponse.ok) {
-            const errorData = await chapterResponse.json().catch(() => ({}));
+        if (!generateResponse.ok) {
+            const errorData = await generateResponse.json().catch(() => ({}));
             return {
                 success: false,
-                message: errorData.message ?? 'Ebook criado, mas erro ao criar o primeiro capítulo.',
+                message: errorData.message ?? 'Ebook criado, mas erro ao gerar os capítulos.',
             };
         }
 
-        const chapterResponseValidation = chapterResponseSchema.safeParse(await chapterResponse.json());
-        if (!chapterResponseValidation.success) {
-            console.error('[Server] Chapter response validation failed:', chapterResponseValidation.error);
-            return { success: false, message: 'Resposta inválida do servidor ao criar capítulo.' };
+        const chaptersValidation = z.array(chapterResponseSchema).min(1).safeParse(await generateResponse.json());
+        if (!chaptersValidation.success) {
+            console.error('[Server] Generate chapters response validation failed:', chaptersValidation.error);
+            return { success: false, message: 'Resposta inválida do servidor ao gerar capítulos.' };
         }
 
         return {
             success: true,
             ebook: responseValidation.data,
-            chapter: chapterResponseValidation.data,
+            chapter: chaptersValidation.data[0],
+            chapters: chaptersValidation.data,
         };
     } catch (error) {
         console.error('[Server] Create ebook error:', error);

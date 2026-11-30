@@ -16,6 +16,8 @@ export async function getEbooksByOrganization(
 ): Promise<GetEbooksActionResult> {
   const orgId = Number(organizationId);
 
+  console.log('[Server] Fetching ebooks for organization ID:', orgId);
+
   if (!Number.isInteger(orgId) || orgId <= 0) {
     return { success: false, message: 'Organization ID inválido.' };
   }
@@ -35,7 +37,11 @@ export async function getEbooksByOrganization(
       };
     }
 
-    const validation = ebooksResponseSchema.safeParse(await response.json());
+    const responseData = await response.json();
+
+    console.log('[Server] Ebooks response:', responseData);
+
+    const validation = ebooksResponseSchema.safeParse(responseData);
     if (!validation.success) {
       console.error('[Server] Ebooks response validation failed:', validation.error);
       return { success: false, message: 'Resposta inválida do servidor.' };
