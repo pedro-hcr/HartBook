@@ -39,7 +39,7 @@ interface SidebarContextType {
   booksError: string | null;
   loadingChapterIds: number[];
   loadChapters: (bookId: number) => Promise<Chapter[]>;
-  handleAddBook: (ebook: EbookResponse, firstChapter: ChapterResponse) => number; // nova assinatura
+  handleAddBook: (ebook: EbookResponse, chapters: ChapterResponse[]) => number; // nova assinatura
 }
 
 import { getEbooksByOrganization } from '@/features/editor/handlers/get-ebooks';
@@ -177,12 +177,12 @@ export function SidebarProvider({ children }: SidebarProviderProps) {
   }, [activeBookId]);
 
   // Adicionar novo Ebook
-  const handleAddBook = useCallback((ebook: EbookResponse, firstChapter: ChapterResponse): number => {
-    const chapters = [toChapter(firstChapter)];
+  const handleAddBook = useCallback((ebook: EbookResponse, initialChapters: ChapterResponse[]): number => {
+    const chapters = initialChapters.map(toChapter);
     chaptersRequestsRef.current.set(ebook.id, Promise.resolve(chapters)); // já carregado
     setBooks((prev) => [...prev, ebookToBook(ebook, chapters)]);
     setActiveBookId(ebook.id);
-    setActiveChapterId(firstChapter.id);
+    setActiveChapterId(chapters[0]?.id ?? null);
     return ebook.id;
   }, []);
 

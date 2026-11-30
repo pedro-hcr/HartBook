@@ -104,7 +104,7 @@ export function CreateEbookDialog({
       return;
     }
 
-    const newBookId = handleAddBook(response.ebook, response.chapter);    
+    const newBookId = handleAddBook(response.ebook, response.chapters);    
   
     resetAndClose(); 
 
