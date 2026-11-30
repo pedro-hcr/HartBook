@@ -7,7 +7,7 @@ export type LoginActionResult =
   | { success: false; message: string };
 
 const getApiUrl = (): string => {
-  return process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080';
+  return process.env.API_URL ?? 'http://localhost:8080';
 };
 
 export async function loginUser(
